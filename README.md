@@ -78,3 +78,7 @@ Commands: `show hide toggle quit start outfit mute pomodoro timer say do follow 
 | `art/Small/` | The built art the app loads |
 
 Your settings and your own lines are kept in `%APPDATA%\OmarBuddy`. The name "OmarBuddy" is also used for that folder and the startup entries; it is internal and you can leave it.
+
+## License
+
+[MIT](LICENSE). Copy it, change it and share it; keep the copyright notice.
