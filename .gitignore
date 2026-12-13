@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+
+# logs and machine-specific files
+*.log
+*.log.old
+python_path.txt
+
+# your own local lines
+nokat.txt
+
+# generated art the app does not need (build_sprites.py makes it again)
+art/*/*.png
+!art/Small/*@*.png
+!art/Small/thumbs.png
+!art/Small/umbrella.png
+art/Medium/
+art/Large/
+art/Huge/
+
+# local leftovers
+sprites/
+redraw_wip/
+export_sprites.py
+build_exe.bat
+README.txt
+dist/
+build/
+*.spec
+phrases.txt

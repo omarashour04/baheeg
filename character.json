@@ -1,0 +1,180 @@
+{
+  "_comment": "Your buddy: name, look, outfits, home city. After changing colours or traits run build_sprites.py then split_sheets.py (needs Pillow). city and rain_outfit only need a restart. hair_style: messy|long|bald. glasses: octagon|round|none. See MAKE_YOUR_OWN.md. Outfits can be built from pieces: {\"top\":..,\"bottom\":..,\"shoes\":..} (see 'pieces'); run build_sprites.py to render new ones.",
+  "name": "Omar",
+  "default_outfit": "Blue Shirt",
+  "rain_outfit": "Ferrari Jacket",
+  "city": {"name": "Alexandria", "lat": 31.2001, "lon": 29.9187},
+  "base": {
+    "skin": "#d9a67a",
+    "hair": "#35200f",
+    "hair_style": "messy",
+    "stubble": true,
+    "glasses": "octagon",
+    "glasses_color": "#5a4b40",
+    "eyes": "#2a1a12",
+    "outline": "#1d1420",
+    "baggy": false,
+    "sleeves": "short",
+    "hood": false,
+    "hat": "none",
+    "watch": false,
+    "shoe_upper": "#f2f2f2",
+    "shoe_sole": "#26262c",
+    "shoe_accent": "#26262c"
+  },
+  "outfits": {
+    "Blue Shirt": {
+      "shirt": "#92b4e6",
+      "shirt_detail": "button_shirt",
+      "accent": "#ffffff",
+      "pants": "#1c1d24",
+      "baggy": true,
+      "watch": true
+    },
+    "Black Hoodie": {
+      "shirt": "#2a2a32",
+      "shirt_detail": "hoodie",
+      "accent": "#f2f2f2",
+      "sleeves": "long",
+      "pants": "#2c2f3d"
+    },
+    "Hood Up": {
+      "shirt": "#2a2a32",
+      "shirt_detail": "hoodie",
+      "accent": "#f2f2f2",
+      "sleeves": "long",
+      "hood": true,
+      "glasses": "round",
+      "glasses_color": "#c9bddb",
+      "pants": "#2c2f3d"
+    },
+    "Green Tee": {
+      "shirt": "#46564f",
+      "shirt_detail": "trim",
+      "accent": "#bfc9a2",
+      "pants": "#1c1d24",
+      "baggy": true,
+      "watch": true
+    },
+    "Arcade Champ": {
+      "shirt": "#d9433c",
+      "shirt_detail": "stripe",
+      "accent": "#ffd23f",
+      "sleeves": "long",
+      "hat": "cap",
+      "hat_color": "#2f6fe0",
+      "pants": "#2b4fa8",
+      "shoe_upper": "#ffffff",
+      "shoe_sole": "#d9433c",
+      "shoe_accent": "#d9433c"
+    },
+    "Ferrari Jacket": {
+      "shirt": "#1a1a20",
+      "shirt_detail": "ferrari",
+      "accent": "#d8262c",
+      "sleeves": "long",
+      "pants": "#17171c",
+      "baggy": true,
+      "pants_stripe": "#d8262c"
+    },
+    "White Shirt + Jeans": {
+      "top": "White Shirt",
+      "bottom": "Blue Jeans",
+      "shoes": "White Shoes"
+    },
+    "Blue Shirt + Jeans": {
+      "top": "Blue Shirt",
+      "bottom": "Blue Jeans",
+      "shoes": "White Shoes"
+    },
+    "Grey Hoodie + Jeans": {
+      "top": "Grey Hoodie",
+      "bottom": "Blue Jeans",
+      "shoes": "White Shoes"
+    },
+    "Grey Hoodie + Sweatpants": {
+      "top": "Grey Hoodie",
+      "bottom": "Grey Sweatpants",
+      "shoes": "White Shoes"
+    },
+    "Winter Jacket + Jeans": {
+      "top": "Grey Winter Jacket",
+      "bottom": "Blue Jeans",
+      "shoes": "White Shoes"
+    },
+    "Winter Jacket + Sweatpants": {
+      "top": "Grey Winter Jacket",
+      "bottom": "Grey Sweatpants",
+      "shoes": "White Shoes"
+    },
+    "White Shirt + Sweatpants": {
+      "top": "White Shirt",
+      "bottom": "Grey Sweatpants",
+      "shoes": "White Shoes"
+    },
+    "Black Hoodie + Jeans": {
+      "top": "Black Hoodie",
+      "bottom": "Blue Jeans",
+      "shoes": "White Shoes"
+    }
+  },
+  "pieces": {
+    "tops": {
+      "White Shirt": {
+        "shirt": "#f1f2f6",
+        "shirt_detail": "button_shirt",
+        "accent": "#ffffff",
+        "sleeves": "short",
+        "watch": true
+      },
+      "Grey Hoodie": {
+        "shirt": "#8b8f97",
+        "shirt_detail": "hoodie",
+        "accent": "#f2f2f2",
+        "sleeves": "long"
+      },
+      "Grey Winter Jacket": {
+        "shirt": "#8d9199",
+        "shirt_detail": "puffer",
+        "accent": "#d7dae0",
+        "sleeves": "long"
+      },
+      "Blue Shirt": {
+        "shirt": "#92b4e6",
+        "shirt_detail": "button_shirt",
+        "accent": "#ffffff",
+        "sleeves": "short",
+        "watch": true
+      },
+      "Black Hoodie": {
+        "shirt": "#2a2a32",
+        "shirt_detail": "hoodie",
+        "accent": "#f2f2f2",
+        "sleeves": "long"
+      }
+    },
+    "bottoms": {
+      "Blue Jeans": {
+        "pants": "#3f6cad",
+        "baggy": false,
+        "jeans": true,
+        "leg_w": 10.2
+      },
+      "Grey Sweatpants": {
+        "pants": "#8e9298",
+        "baggy": true,
+        "leg_w": 12.6,
+        "pleats": true,
+        "pants_stripe": "#17171c",
+        "cuff": "#17171c"
+      }
+    },
+    "shoes": {
+      "White Shoes": {
+        "shoe_upper": "#f8f8fa",
+        "shoe_sole": "#dcdce3",
+        "shoe_accent": "#eceef3"
+      }
+    }
+  }
+}
