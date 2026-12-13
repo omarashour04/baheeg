@@ -4,6 +4,8 @@ A small cartoon character who lives on your Windows desktop. He wanders along th
 
 He ships looking like Omar and speaking Franco-Arabic (Egyptian Arabic in Latin letters). **You can turn him into yourself: see [MAKE_YOUR_OWN.md](MAKE_YOUR_OWN.md).**
 
+**Wallpapers to go with him** (an animated Alexandria and seven pixel-art stills): see [wallpapers/](wallpapers/README.md).
+
 ## Features
 
 - Walks, sits, sleeps, dances, climbs the screen edges, peeks, rides on top of windows. You can drag and throw him.
@@ -61,7 +63,7 @@ Commands: `show hide toggle quit start outfit mute pomodoro timer say do follow 
 
 ## Optional extras
 
-"Ride the tram" and the "Ground: wallpaper strip" option were made for a separate animated wallpaper that is not in this repo. Without it he simply finds no tram. "Change wallpaper by time of day" uses your own images in `Pictures\RetroWallpapers`, named `wp_01_*.png` to `wp_07_*.png`.
+"Ride the tram" and the "Ground: wallpaper strip" option work with the [live Alexandria wallpaper](wallpapers/README.md). Without it he simply finds no tram. "Change wallpaper by time of day" uses images in `Pictures\RetroWallpapers`, named `wp_01_*.png` to `wp_07_*.png`; the [still wallpaper generator](wallpapers/README.md#still-wallpapers-stills) makes a set.
 
 ## Files
 

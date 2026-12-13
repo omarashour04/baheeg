@@ -1,0 +1,7 @@
+{
+  "weatherMode": {"type": "dropdown", "text": "Weather", "value": 0, "items": ["Live (real Alexandria weather)", "Clear", "Partly cloudy", "Overcast", "Rain", "Thunderstorm", "Fog"]},
+  "fastDay": {"type": "checkbox", "text": "Fast day/night preview (24h in 60s)", "value": false},
+  "showHud": {"type": "checkbox", "text": "Show weather text (top right)", "value": false},
+  "latitude": {"type": "textbox", "text": "Latitude", "value": "31.2001"},
+  "longitude": {"type": "textbox", "text": "Longitude", "value": "29.9187"}
+}
