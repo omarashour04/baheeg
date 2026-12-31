@@ -120,6 +120,14 @@ def sit_pose(t, i):
                 head=1.5 * S(t), nod=0.6 * S(t), mouth="smile", **SIT)
 
 
+def sit_tea_frames():
+    low = pose(handL=(-26, 28), eyes="open", mouth="smile", **SIT)
+    cup_up = pose(handL=(-10, 5), eyes="closed", mouth="flat", head=-6, nod=-1, **SIT)
+    sip = pose(handL=(-9, 3), eyes="happy", mouth="smile", head=-8, nod=-1, **SIT)
+    frames = seq([(low, 3), (cup_up, 3), (sip, 4), (cup_up, 2), (low, 2)], 150)
+    return [(dict(p, props=[("tea", i // 2)]), ms) for i, (p, ms) in enumerate(frames)]
+
+
 def sleep_pose(t, i):
     z = i / 10
     fx = [("z", 140, 74 - 14 * z)] if i < 5 else [("z", 140, 74 - 14 * z), ("Z", 160, 54 - 10 * (z - 0.5) * 2)]
@@ -143,6 +151,38 @@ DANCE = seq([
     (dk(26, 3, 4, 4, (60, 110), (60, 110)), 2),
     (dk(6, 0, 0, 0, (95, 105), (95, 105), "grin", [("note", 150, 56)]), 2),
 ], 110)
+
+# ------------------------------------------------------------------ more dance moves (each loops in 1.6 s)
+def dance_disco(t, i):
+    sw = S(t)
+    a = 125 + 55 * sw
+    b = 125 - 55 * sw
+    return pose(lean=4 * sw, head=-6 * sw, dx=6 * sw, eyes="happy", mouth="grin", turn=0.55,
+                armR=(a, a + 12), armL=(b, b + 12), fx=[("note", 156, 40 - 6 * sw)] if sw > 0.3 else [],
+                **crouch(11 + 7 * abs(C(t * 2))))
+
+
+def dance_bounce(t, i):
+    b = S(t * 2)
+    pump = 105 + 55 * S(t * 2 + 0.25)
+    return pose(lean=2 * S(t), head=5 * b, eyes="happy", mouth="open" if b > 0 else "grin", turn=0.55,
+                armL=(pump, pump + 15), armR=(pump, pump + 15), brows="up",
+                fx=[("note", 44, 36 - 8 * b)] if b > 0.4 else [], **crouch(16 + 14 * b))
+
+
+def dance_sway(t, i):
+    sw = S(t)
+    return pose(lean=8 * sw, head=-9 * sw, dx=11 * sw, eyes="closed" if abs(sw) < 0.25 else "happy", mouth="smile",
+                turn=0.5, armL=(150 + 12 * sw, 172), armR=(150 - 12 * sw, 172),
+                fx=[("heart", 150, 52 - 10 * sw)] if sw > 0.6 else [], **crouch(7 + 4 * abs(sw)))
+
+
+def dance_kick(t, i):
+    sw = S(t)
+    k, k2 = max(0.0, sw), max(0.0, -sw)
+    return pose(lean=-3 * sw, head=4 * sw, dx=3 * sw, eyes="happy", mouth="grin", turn=0.55,
+                armL=(70 + 50 * k, 90 + 50 * k), armR=(70 + 50 * k2, 90 + 50 * k2),
+                legR=(8 + 48 * k, 4 + 18 * k), legL=(8 + 48 * k2, 4 + 18 * k2))
 
 # ------------------------------------------------------------------ misc loops
 def wave_pose(t, i):
@@ -445,8 +485,21 @@ ANIMATIONS["land"] = seq([(pose(armL=(45, 30), armR=(45, 30), eyes="closed", mou
                           (pose(armL=(30, 20), armR=(30, 20), eyes="closed", mouth="flat", lean=3, **crouch(16)), 1),
                           (pose(armL=(15, 12), armR=(15, 12), eyes="open", mouth="smile", **crouch(5)), 1)], 70, loop=False)
 ANIMATIONS["dance"] = DANCE
+ANIMATIONS["dance_disco"] = proc(16, dance_disco, 100)
+ANIMATIONS["dance_bounce"] = proc(16, dance_bounce, 100)
+ANIMATIONS["dance_sway"] = proc(16, dance_sway, 100)
+ANIMATIONS["dance_kick"] = proc(16, dance_kick, 100)
 ANIMATIONS["sleep"] = proc(10, sleep_pose, 300)
 ANIMATIONS["sit"] = proc(12, sit_pose, 260)
+ANIMATIONS["sit_down"] = seq([(pose(), 2), (pose(lean=10, dy=22, **crouch(42)), 3),
+                              (sit_pose(0, 0), 1)], 80, loop=False)
+ANIMATIONS["sit_up"] = list(reversed(ANIMATIONS["sit_down"]))
+ANIMATIONS["sit_tea"] = sit_tea_frames()
+for name in ("sit", "sit_down", "sit_up", "sit_tea"):
+    ANIMATIONS["umb_" + name] = [
+        (dict(p, props=[*p["props"], ("umbrella", (0, False, False))]), ms)
+        for p, ms in ANIMATIONS[name]
+    ]
 ANIMATIONS["drag"] = proc(6, drag_pose, 90)
 ANIMATIONS["fall"] = proc(6, fall_pose, 80)
 ANIMATIONS["talk"] = talk_keys()

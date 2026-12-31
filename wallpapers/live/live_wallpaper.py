@@ -455,7 +455,10 @@ def tray_notify(add, hwnd=None):
 
 BUDDY = "http://127.0.0.1:47832"
 BUDDY_OUTFITS = ["Blue Shirt", "Black Hoodie", "Hood Up", "Green Tee", "Arcade Champ", "Ferrari Jacket"]
-BUDDY_DO = ["wave", "jump", "dance", "guitar", "pushup", "kick", "phone", "coffee", "yawn", "sleep", "love", "cheer"]
+BUDDY_DO = ["wave", "jump", "dance", "guitar", "pushup", "kick", "phone", "coffee", "tea", "yawn", "sleep", "love", "cheer"]
+
+
+BUDDY_DO_LABELS = {"tea": "Sit and drink tea"}
 
 
 def buddy_call(path, body=None, timeout=0.6):
@@ -514,7 +517,7 @@ def build_buddy_menu(menu):
         user32.AppendMenuW(sub, 0x10, sp, "Pomodoro and timer")
         sd = user32.CreatePopupMenu()
         for a in BUDDY_DO:
-            add(sd, a.capitalize(), ("do", a))
+            add(sd, BUDDY_DO_LABELS.get(a, a.capitalize()), ("do", a))
         user32.AppendMenuW(sub, 0x10, sd, "Make him...")
         add(sub, "Say hi", ("say", "Hi Omar!"))
         so2 = user32.CreatePopupMenu()
@@ -744,7 +747,7 @@ def build_spec():
         pi = timer_page(st_, bud, act)
         items.append({"t": "sub", "label": "Pomodoro and timer", "icon": "timer", "items": pi})
         items.append({"t": "sub", "label": "Make him...", "icon": "spark",
-                      "items": [{"t": "item", "id": bud("do", a), "label": a.capitalize(), "icon": "spark"} for a in BUDDY_DO]})
+                      "items": [{"t": "item", "id": bud("do", a), "label": BUDDY_DO_LABELS.get(a, a.capitalize()), "icon": "spark"} for a in BUDDY_DO]})
         items.append({"t": "item", "id": bud("say", "Hi Omar!"), "label": "Say hi", "icon": "chat"})
         bi = []
         for key, label in (("follow", "Follow the cursor"), ("windows", "Walk on windows"), ("talk", "Talk"),

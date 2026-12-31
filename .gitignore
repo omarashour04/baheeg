@@ -29,3 +29,6 @@ dist/
 build/
 *.spec
 phrases.txt
+
+# Rust build output
+rust/target/

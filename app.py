@@ -29,6 +29,7 @@ from tkinter import messagebox, simpledialog
 import winutil
 import app_react
 import tram
+import music
 import phrases
 import nokat
 import timer_ui
@@ -76,6 +77,7 @@ DEFAULTS = {
     "reminders": True,
     "app_react": True,
     "tram_ride": True,
+    "music": True,                  # react to music playing on the PC (reads the speaker loudness meter only)
     "water_min": 45,
     "break_min": 60,
     "ground": "taskbar",            # taskbar | wallpaper
@@ -179,6 +181,9 @@ MOOD_LINES = {
     "laugh": ["Hahaha!", "Ha ha ha, ya salam!", "Mesh 2aderr... hahaha!", "Dahe2t! Hahaha!"],
     "sleepy": ["Na3asan awy...", "3ayez anam...", "Aaah... ro7 nam ya basha...", "3eneya betekhbat..."],
 }
+DANCES = ["dance", "dance_disco", "dance_bounce", "dance_sway", "dance_kick"]
+MUSIC_LINES = ["Allah! el mazika di 7elwa", "Dayyen el sound shwaya!", "Eh el 7elawa de!", "Yalla ne2ls 3ala el rhythm!",
+               "Ana ba7eb el aghnia di", "Mazika! Hayegeni rakse"]
 MOOD_ANIMS = ["happy", "excited", "sad", "cry", "angry", "bored", "laugh", "sleepy"]
 WMO = {0: "Sama saafya", 1: "Sama tamam", 2: "Shewaya sa7ab", 3: "Sama ghayma", 45: "Shabora", 48: "Shabora",
        51: "Raza2 5afif", 53: "Raza2", 55: "Raza2 2awy", 56: "Raza2 talg", 57: "Raza2 talg",
@@ -202,7 +207,8 @@ for _h in (21, 22):
     WALLPAPER_BY_HOUR[_h] = 5
 
 RAIN_CODES = set(range(51, 58)) | set(range(61, 68)) | set(range(80, 83)) | set(range(95, 100))
-UMB_MAP = {"idle": "umb_idle", "look": "umb_idle", "talk": "umb_idle", "sit": "umb_idle", "walk": "umb_walk",
+UMB_MAP = {"idle": "umb_idle", "look": "umb_idle", "talk": "umb_idle", "walk": "umb_walk",
+           "sit": "umb_sit", "sit_down": "umb_sit_down", "sit_up": "umb_sit_up", "sit_tea": "umb_sit_tea",
            "love": "umb_idle", "yawn": "umb_idle"}
 _CHARACTER = sprites._read(CHAR_FILE)          # your buddy: name, look, home city (character.json)
 RAIN_OUTFIT = _CHARACTER.get("rain_outfit", "Ferrari Jacket")
@@ -308,6 +314,13 @@ class Buddy:
         self.timer = None
         self.next_second = 0.0
         self.next_talk = self.now + random.uniform(40, 90)
+        self.music = music.MusicWatcher()
+        self.last_tea = self.now
+        self.music_was = False
+        self.next_groove = 0.0
+        self.music_start_ok = 0.0
+        self.bob = 0.0                                      # little hop on each beat (visual only)
+        self.anim_rate = 1.0                                # walk-cycle speed follows the walking speed
         self.next_joke_t = self.now + random.uniform(600, 1200)
         self.next_water = self.now + self.cfg["water_min"] * 60
         self.next_break = self.now + self.cfg["break_min"] * 60
@@ -362,6 +375,7 @@ class Buddy:
         self.set_anim("fall")
         self.start(self.greet_task(), "greet")
         self.default_autostart()
+        self.music.start()
         self.start_control_server()
         phase("control server up, starting loop")
         self.root.after(TICK_MS, self.tick)
@@ -466,6 +480,8 @@ class Buddy:
             name = UMB_MAP.get(name, name)
         if name == self.anim and frame == self.fixed and loop == self.loop and not self.done:
             return
+        if name != self.anim:
+            self.anim_rate = 1.0
         self.anim, self.fixed, self.loop = name, frame, loop
         self.fi = 0 if frame is None else min(frame, len(self.frames[name]) - 1)
         self.ft = 0.0
@@ -476,7 +492,7 @@ class Buddy:
         if self.fixed is not None:
             self.fi = min(self.fixed, len(seq) - 1)
             return
-        self.ft += dt * 1000
+        self.ft += dt * 1000 * self.anim_rate
         guard = 0
         while self.ft >= seq[self.fi][2] and guard < 8:
             guard += 1
@@ -503,7 +519,7 @@ class Buddy:
             self.canvas.coords(self.sprite_item, self.sx + ox, self.BHT + oy)
             self.shown_key = key
         wx = int(round(self.px)) - self.sx
-        wy = int(round(self.py)) - self.BHT
+        wy = int(round(self.py)) - self.BHT - int(self.bob * 7 * self.k)
         g = (wx, wy)
         if g != self.geom:
             self.root.geometry("%dx%d%+d%+d" % (self.BW, self.BH, wx, wy))
@@ -679,18 +695,27 @@ class Buddy:
             self.facing = -1
 
     def walk_to(self, tx, speed=None, anim="walk"):
+        """Walk to tx.  Eases in and out, and the stride speeds up / slows down with the pace."""
         lo, hi = self.screen_x_range()
         tx = max(lo, min(hi, tx))
         sp = (speed or random.uniform(55, 95)) * self.k
         self.set_anim(anim)
-        while True:
-            dx = tx - self.px
-            if abs(dx) <= sp * self.dt * 1.5 + 1:
-                self.px = tx
-                return
-            self.facing = 1 if dx > 0 else -1
-            self.px += self.facing * sp * self.dt
-            yield 0
+        t0 = self.now
+        try:
+            while True:
+                dx = tx - self.px
+                run_in = min(1.0, 0.3 + (self.now - t0) / 0.5)           # speed up over the first half second
+                run_out = min(1.0, 0.3 + abs(dx) / (sp * 0.55 + 1))      # slow down into the stop
+                v = sp * min(run_in, run_out)
+                if abs(dx) <= v * self.dt * 1.5 + 1:
+                    self.px = tx
+                    return
+                self.facing = 1 if dx > 0 else -1
+                self.px += self.facing * v * self.dt
+                self.anim_rate = max(0.6, min(1.5, (v / self.k) / 75.0))
+                yield 0
+        finally:
+            self.anim_rate = 1.0
 
     def play_for(self, anim, secs, loop=True):
         self.set_anim(anim, loop=loop)
@@ -720,15 +745,29 @@ class Buddy:
         yield random.uniform(2.0, 5.0)
 
     def b_walk(self):
-        lo, hi = self.bounds()
-        tx = random.uniform(lo, hi)
-        if abs(tx - self.px) < self.S * 0.8:
-            tx = lo if self.px > (lo + hi) / 2 else hi
-        yield from self.walk_to(tx)
-        if self.surface is not None and random.random() < 0.3:
-            self.set_anim("look")
-            yield 1.0
-            yield from self.walk_to((self.px - self.S) if random.random() < .5 else (self.px + self.S))
+        """Wander for a while (stops now and then to look around).  A tea break comes round every ~3 minutes."""
+        end = self.now + random.uniform(20, 45)
+        while self.now < end:
+            lo, hi = self.bounds()
+            tx = random.uniform(lo, hi)
+            if abs(tx - self.px) < self.S * 0.8:
+                tx = lo if self.px > (lo + hi) / 2 else hi
+            yield from self.walk_to(tx)
+            if random.random() < 0.35:
+                self.set_anim(random.choice(["look", "idle"]))
+                yield random.uniform(0.8, 2.4)
+            else:
+                yield 0
+
+    def b_tea_break(self):
+        self.last_tea = self.now
+        yield from self.play_for("sit_down", 0.48, loop=False)
+        rest_end = self.now + 60.0
+        self.say("a777...elshay da mazag", 4.2, sound=False)
+        yield from self.play_for("sit_tea", 4.2)
+        self.set_anim("sit")
+        yield max(0.0, rest_end - self.now)
+        yield from self.play_for("sit_up", 0.48, loop=False)
 
     def b_walk_off(self):
         w = self.win_by_hwnd.get(self.surface)
@@ -762,7 +801,29 @@ class Buddy:
     def b_dance(self):
         self.say(phrases.pick("dance"), 2.5)
         self.player.play("hello")
-        yield from self.play_for("dance", 4.4)
+        yield from self.play_for(random.choice(DANCES), 4.4)
+
+    def music_on(self):
+        return bool(self.cfg["music"] and self.music.playing)
+
+    def b_music_start(self):
+        """The buddy just noticed music: perk up and dance for a while."""
+        self.say(random.choice(MUSIC_LINES), 3.2, sound=False)
+        yield from self.b_groove(random.uniform(9, 16))
+
+    def b_groove(self, secs=12.0):
+        """Dance while the music plays (stops early when it stops)."""
+        self.next_groove = self.now + secs + random.uniform(8, 20)
+        end = self.now + secs
+        move = None
+        while self.now < end and self.music_on():
+            if move is None or self.now >= move_end:         # change the move every few seconds
+                move = random.choice([d for d in DANCES if d != move])
+                move_end = self.now + random.uniform(2.6, 4.5)
+                self.set_anim(move)
+            yield 0
+        self.set_anim("idle")
+        yield 0.3
 
     def b_jump(self):
         self.set_anim("jump", frame=0)
@@ -1142,6 +1203,8 @@ class Buddy:
         h = self.hour()
         if h < 5 and self.now - self.last_sleep > 300 and random.random() < 0.6:
             return self.b_sleep(random.uniform(120, 300)), "sleep"
+        if not self.focus_mode() and self.surface is None and not self.umb_held and self.now - self.last_tea > 180:
+            return self.b_tea_break(), "tea"
         opts = []
         if self.focus_mode():
             opts = [(5, self.b_idle, "idle"), (3, self.b_sit, "sit"), (1, self.b_walk, "walk")]
@@ -1157,6 +1220,8 @@ class Buddy:
                 ts = self.tram.poll()
                 if ts and ts["phase"] in ("approaching", "stopped", "doors_open"):
                     opts += [(6, self.b_ride_tram, "tram")]
+            if self.music_on() and self.now >= self.next_groove and not self.umb_held:
+                opts += [(7, self.b_groove, "groove")]
             if self.surface is not None:
                 opts += [(1.2, self.b_walk_off, "walkoff")]
             if h >= 23 or h < 5:
@@ -1330,6 +1395,7 @@ class Buddy:
                 ("\U0001F483", "Dance", self.b_dance, "dance"), ("\U0001F3B8", "Play guitar", self.b_guitar, "guitar"),
                 ("\U0001F4AA", "Push-ups", self.b_pushup, "pushup"), ("\u26BD", "Kick the ball", self.b_kick, "kick"),
                 ("\U0001F4F1", "Scroll phone", self.b_phone, "phone"), ("\u2615", "Coffee break", self.b_coffee, "coffee"),
+                ("\u2615", "Sit and drink tea", self.b_tea_break, "tea"),
                 ("\U0001F971", "Yawn", self.b_yawn, "yawn"), ("\U0001F634", "Take a nap", self.b_sleep, "sleep"),
                 ("\u2764\uFE0F", "Show love", self.b_love, "love"), ("\U0001F9D7", "Climb the wall", self.b_climb, "climb"),
                 ("\U0001F648", "Peek-a-boo", self.b_peek, "peek"), ("\U0001FA9F", "Hop on window", self.b_leap, "leap"),
@@ -1374,6 +1440,7 @@ class Buddy:
                 ("toggle", "\U0001FA9F", "Sit on windows", lambda: self.cfg["windows"],
                  self.flip("windows", self.refresh_windows)),
                 ("toggle", "\U0001F4AC", "Random speech bubbles", lambda: self.cfg["talk"], self.flip("talk")),
+                ("toggle", "\U0001F3B5", "Dance to music", lambda: self.cfg["music"], self.flip("music")),
                 ("toggle", "\U0001F68B", "Auto tram rides", lambda: self.cfg["tram_ride"], self.flip("tram_ride")),
                 ("toggle", "\U0001F5A5", "App reactions", lambda: self.cfg["app_react"], self.flip("app_react")),
                 ("toggle", "\U0001F4A7", "Water / break reminders", lambda: self.cfg["reminders"], self.flip("reminders")),
@@ -1705,6 +1772,7 @@ class Buddy:
     def actions(self):
         return {"wave": self.b_wave, "jump": lambda: self.b_jump(), "dance": self.b_dance, "guitar": self.b_guitar,
                 "pushup": self.b_pushup, "kick": self.b_kick, "phone": self.b_phone, "coffee": self.b_coffee,
+                "tea": self.b_tea_break,
                 "yawn": self.b_yawn, "sleep": self.b_sleep, "love": self.b_love, "cheer": self.b_cheer,
                 "climb": self.b_climb, "peek": self.b_peek, "leap": self.b_leap, "tram": lambda: self.b_ride_tram(True), "joke": self.b_joke, "say": self.b_say,
                 **{m: (lambda m=m: self.b_mood(m, 3.5)) for m in MOOD_ANIMS}}
@@ -1720,12 +1788,13 @@ class Buddy:
                 "timer_left_s": (max(0, int(self.timer["end"] - time.time())) if self.timer else None),
                 "timer_label": (self.timer.get("label") if self.timer else None), "timer_paused": self.paused(),
                 "follow": bool(self.cfg["follow"]), "windows": bool(self.cfg["windows"]), "talk": bool(self.cfg["talk"]),
-                "reminders": bool(self.cfg["reminders"]), "ground": self.cfg["ground"],
+                "reminders": bool(self.cfg["reminders"]), "music": bool(self.cfg["music"]),
+                "music_playing": bool(self.music.playing), "ground": self.cfg["ground"],
                 "wallpaper_auto": bool(self.cfg["wallpaper_auto"]), "autostart": winutil.get_autostart(),
                 "actions": sorted(self.actions())}
 
     COMMANDS = ("show", "hide", "toggle", "quit", "start", "outfit", "mute", "pomodoro", "timer", "say",
-                "do", "follow", "windows", "talk", "reminders", "ground", "wallpaper", "wallpaper_auto", "weather",
+                "do", "follow", "windows", "talk", "reminders", "music", "ground", "wallpaper", "wallpaper_auto", "weather",
                 "recenter", "autostart")
 
     def validate_cmd(self, d):
@@ -1820,7 +1889,7 @@ class Buddy:
             self.set_bool("follow", v, lambda: self.interrupt(keep_air=True))
         elif c == "windows":
             self.set_bool("windows", v, self.refresh_windows)
-        elif c in ("talk", "reminders", "app_react", "tram_ride"):
+        elif c in ("talk", "reminders", "app_react", "tram_ride", "music"):
             self.set_bool(c, v)
         elif c == "ground":
             self.set_ground(v)
@@ -2305,6 +2374,7 @@ class Buddy:
             self.start_wx_check()
         self.fly_tick(dt)
         self.poll_queue()
+        self.music_tick(dt)
         if self.bubble_text and now >= self.bubble_until:
             self.clear_bubble()
 
@@ -2326,6 +2396,21 @@ class Buddy:
         self.clamp_screen()
         self.advance(dt)
         self.render()
+
+    def music_tick(self, dt):
+        """Beat hops, and a little dance when music starts.  Reads only the loudness meter, nothing is recorded."""
+        on = self.music_on()
+        if on and self.music.take_beat() and not self.air and not self.dragging and not self.hidden:
+            self.bob = 1.0
+        else:
+            self.bob = max(0.0, self.bob - dt * 6.5)
+        if on and not self.music_was and not self.focus_mode() and not self.hidden and self.now >= self.music_start_ok:
+            self.pending.append(self.b_music_start)
+        elif on and self.now >= self.next_groove and self.task_name in ("idle", "walk", "sit") \
+                and not self.pending and not self.umb_held and not self.focus_mode():
+            self.next_groove = self.now + 3.0               # joins in soon after the music has been going a while
+            self.pending.append(self.b_groove)
+        self.music_was = on
 
     def follow_surface(self):
         if self.surface is None or self.offground:

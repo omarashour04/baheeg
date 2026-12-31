@@ -1046,6 +1046,8 @@ def render_figure(ch, p, scale):
         prop_phone(cv, ch, J["handR"], props["phone"])
     if "mug" in props:
         prop_mug(cv, ch, J["handR"], props["mug"])
+    if "tea" in props:
+        prop_mug(cv, ch, J["handL"], props["tea"])
     cv.sy = 0.0
     if "ball" in props:
         bx, by = props["ball"]
