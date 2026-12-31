@@ -9,17 +9,17 @@ pub struct Phrases {
 }
 
 impl Phrases {
-    pub fn new(name: &str, extra: Option<&std::path::Path>) -> Self {
+    pub fn new(name: &str, extra: &[std::path::PathBuf]) -> Self {
         let mut bank: HashMap<String, Vec<String>> = serde_json::from_str(include_str!("phrases.json")).unwrap_or_default();
-        // optional phrases.txt: "category: text" per line, plain lines go to "idle"
-        if let Some(p) = extra {
+        // optional own lines: "category: text" per line, plain lines go to "idle"
+        for p in extra {
             if let Ok(t) = std::fs::read_to_string(p) {
-                for l in t.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+                for l in t.trim_start_matches('\u{feff}').lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
                     match l.split_once(':') {
                         Some((c, txt)) if bank.contains_key(c.trim()) && !txt.trim().is_empty() => {
                             bank.get_mut(c.trim()).unwrap().push(txt.trim().to_string())
                         }
-                        _ => bank.get_mut("idle").unwrap().push(l.to_string()),
+                        _ => bank.entry("idle".into()).or_default().push(l.to_string()),
                     }
                 }
             }

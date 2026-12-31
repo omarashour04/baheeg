@@ -310,6 +310,7 @@ struct App {
     rain_mode: bool,
     umb_held: bool,
     rain_outfit: String,
+    city: String,
     base_outfit: String,
     swap_nosave: bool,
     home: (f64, f64),
@@ -1490,7 +1491,7 @@ impl App {
     fn apply_wx(&mut self, w: weather::Wx) {
         let rain = self.wx_forced.unwrap_or(w.rain);
         let json = serde_json::json!({
-            "ok": true, "time": w.time, "city": "Alexandria", "lat": self.home.0, "lon": self.home.1,
+            "ok": true, "time": w.time, "city": self.city, "lat": self.home.0, "lon": self.home.1,
             "weather_code": w.code, "desc": weather::desc(w.code), "temp_c": w.temp, "precipitation": w.precip,
             "rain": w.rain, "wind_kmh": w.wind, "gust_kmh": w.gust, "wind_dir": w.dir, "source": "open-meteo"
         });
@@ -2375,6 +2376,11 @@ fn show_menu(hwnd: HWND) {
         let Ok(menu) = CreatePopupMenu() else { return };
         let Ok(make) = CreatePopupMenu() else { return };
         let Ok(oms) = CreatePopupMenu() else { return };
+        if let Some(name) = with_app(|a| a.ph.name.clone()) {
+            let w = wide(&name);
+            let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, PCWSTR(w.as_ptr()));
+            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
+        }
         for (i, (_, label)) in ACTIONS.iter().enumerate() {
             let w = wide(label);
             let _ = AppendMenuW(make, MF_STRING, 100 + i, PCWSTR(w.as_ptr()));
@@ -2658,8 +2664,13 @@ fn main() {
     };
     dbg("start");
     let settings = read_settings();
-    let outfit = settings["outfit"].as_str().map(|s| s.to_string()).unwrap_or_else(|| "Blue Shirt".into());
     let Some(art_dir) = find_art() else { std::process::exit(3) };
+    // the outfit last picked, else character.json's default, else the first one: any of them may have been removed
+    let names = outfit_names(&art_dir);
+    let cj0 = char_json(&art_dir);
+    let outfit = [settings["outfit"].as_str(), cj0["default_outfit"].as_str()].into_iter().flatten()
+        .find(|o| names.iter().any(|n| n == o)).map(str::to_string)
+        .or_else(|| names.first().cloned()).unwrap_or_else(|| "Blue Shirt".into());
     let char_name = char_json(&art_dir)["name"].as_str().unwrap_or("Buddy").to_string();
     let Some(mut art) = Art::load(&art_dir, &outfit) else { std::process::exit(4) };
     dbg("art loaded");
@@ -2763,7 +2774,7 @@ fn main() {
             next_say: 0.0,
             dance_music: false,
             move_end: 0.0,
-            ph: phrases::Phrases::new(&char_name, Some(&art_dir.join("..").join("..").join("phrases.txt"))),
+            ph: phrases::Phrases::new(&char_name, &[art_dir.join("..").join("..").join("phrases.txt"), user_dir().join("my_phrases.txt")]),
             snd: sounds::Player::new(settings["sound"].as_bool().unwrap_or(true)),
             script: vec![],
             si: 0,
@@ -2791,6 +2802,7 @@ fn main() {
             rain_mode: false,
             umb_held: false,
             rain_outfit: cj["rain_outfit"].as_str().unwrap_or("Ferrari Jacket").to_string(),
+            city: cj["city"]["name"].as_str().unwrap_or("Alexandria").to_string(),
             base_outfit: outfit.clone(),
             swap_nosave: false,
             home: (cj["city"]["lat"].as_f64().unwrap_or(31.2001), cj["city"]["lon"].as_f64().unwrap_or(29.9187)),
