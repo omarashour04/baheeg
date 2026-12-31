@@ -92,7 +92,7 @@ Commands: `show hide toggle quit start outfit mute pomodoro timer say do follow 
 
 ## Optional extras
 
-"Ride the tram" works with the [live Alexandria wallpaper](wallpapers/README.md). Without it he simply finds no tram.
+"Ride the tram" works with the [live Alexandria wallpaper](alexandria_live_wallpaper/README.md). Without it he simply finds no tram.
 
 ## Files
 
