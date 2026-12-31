@@ -4,7 +4,7 @@ A small cartoon character who lives on your Windows desktop. He wanders along th
 
 He ships looking like Omar and speaking Franco-Arabic (Egyptian Arabic in Latin letters). **You can turn him into yourself: see [MAKE_YOUR_OWN.md](MAKE_YOUR_OWN.md).**
 
-**Wallpapers to go with him** (an animated Alexandria and seven pixel-art stills): see [wallpapers/](wallpapers/README.md).
+**Wallpapers to go with him** (an animated Alexandria and seven pixel-art stills): see [the live wallpaper](alexandria_live_wallpaper/README.md) and [wallpapers/](wallpapers/README.md).
 
 ## Features
 
@@ -15,29 +15,61 @@ He ships looking like Omar and speaking Franco-Arabic (Egyptian Arabic in Latin 
 - Rain mode from live [Open-Meteo](https://open-meteo.com/) data, including gusts that steal the umbrella.
 - 8-bit sound effects, and a local control API.
 
-## Requirements
+## Install
 
-- Windows 10 or 11.
-- [Rust](https://rustup.rs/), to build him.
-- Python 3 with Pillow is needed only to redraw the art.
+You need Windows 10 or 11. There is no ready-made download yet, so you build him once on your own PC.
 
-## Run
+1. Install [Git](https://git-scm.com/download/win).
+2. Install [Rust](https://rustup.rs/). When it asks for the Visual Studio C++ Build Tools, let it install them (the "Desktop development with C++" part).
+3. Open a new PowerShell window in the folder where you want him to live, and run:
 
 ```
 git clone https://github.com/omarashour04/baheeg.git
-cd baheeg/rust
+cd baheeg\rust
 cargo build --release
-target\release\baheeg.exe
+.\target\release\baheeg.exe
 ```
 
-No window opens; he just appears.
+He appears on your taskbar. No window opens.
 
-To start him with Windows, run `target\release\baheeg.exe --install-autostart`, or use right-click, Settings, "Start with Windows". This adds a registry `Run` entry and a scheduled task, `OmarBuddyWatchdog`, that brings him back within 5 minutes if he crashes.
+4. To start him with Windows:
+
+```
+.\target\release\baheeg.exe --install-autostart
+```
+
+This adds a registry `Run` entry and a scheduled task, `OmarBuddyWatchdog`, that brings him back within 5 minutes if he crashes. Right-click, Settings, "Start with Windows" does the same.
+
+### The live wallpaper (optional)
+
+From the `baheeg` folder:
+
+```
+cd alexandria_live_wallpaper\rust
+cargo build --release
+.\target\release\alexandria.exe --install
+```
+
+It starts now and at every login. Keep the clone's folder named `baheeg`, so the wallpaper can find him.
+
+### Update
+
+Stop what is running, then pull and build again:
+
+```
+cd baheeg
+rust\target\release\baheeg.exe --stop
+alexandria_live_wallpaper\rust\target\release\alexandria.exe --stop
+git pull
+```
+
+Then run the `cargo build --release` steps above and start them again. Skip the wallpaper line if you do not use it.
 
 ## Stop
 
 - Right-click him, then Quit, or run `baheeg.exe --stop`. He stays away until your next login or the next start.
 - To remove him: `baheeg.exe --uninstall-autostart`, then `baheeg.exe --stop`, then delete the folder and `%APPDATA%\OmarBuddy`.
+- To remove the wallpaper: `alexandria.exe --uninstall`, then `alexandria.exe --stop`.
 
 ## Control API
 
