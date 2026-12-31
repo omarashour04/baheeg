@@ -18,29 +18,26 @@ He ships looking like Omar and speaking Franco-Arabic (Egyptian Arabic in Latin 
 ## Requirements
 
 - Windows 10 or 11.
-- Python 3 with Tkinter (included in the python.org installer; tick "Add to PATH"). Developed on Python 3.12.
-- No packages are needed to run him. Pillow is needed only to redraw the art.
+- [Rust](https://rustup.rs/), to build him.
+- Python 3 with Pillow is needed only to redraw the art.
 
 ## Run
 
 ```
 git clone https://github.com/omarashour04/baheeg.git
-cd baheeg
+cd baheeg/rust
+cargo build --release
+target\release\baheeg.exe
 ```
 
-Then double-click `run_buddy.bat`. No window opens; he just appears.
+No window opens; he just appears.
 
-**Note:** on first run he adds himself to your Windows startup (a registry `Run` entry) and creates a scheduled task, `OmarBuddyWatchdog`, that brings him back within 5 minutes if he crashes. To turn both off, use right-click, Settings, "Start with Windows", or run `python supervisor.py --uninstall`.
-
-If something goes wrong, `run_buddy_debug.bat` keeps a console open with the error.
+To start him with Windows, run `target\release\baheeg.exe --install-autostart`, or use right-click, Settings, "Start with Windows". This adds a registry `Run` entry and a scheduled task, `OmarBuddyWatchdog`, that brings him back within 5 minutes if he crashes.
 
 ## Stop
 
-- Right-click him, then Quit. He stays away until your next login or the next `run_buddy.bat`.
-- Or double-click `stop_buddy.bat`.
-- To remove him: `python supervisor.py --uninstall`, then `python supervisor.py --stop`, then delete the folder and `%APPDATA%\OmarBuddy`.
-
-Other commands: `python supervisor.py --status`, `--install`.
+- Right-click him, then Quit, or run `baheeg.exe --stop`. He stays away until your next login or the next start.
+- To remove him: `baheeg.exe --uninstall-autostart`, then `baheeg.exe --stop`, then delete the folder and `%APPDATA%\OmarBuddy`.
 
 ## Control API
 
@@ -52,7 +49,7 @@ Listens on `http://127.0.0.1:47832` (your computer only).
 | `GET /weather` (`?refresh=1`) | The last weather reading |
 | `POST /cmd` `{"cmd": ..., "value": ...}` | Sends a command |
 
-Commands: `show hide toggle quit start outfit mute pomodoro timer say do follow windows talk reminders ground wallpaper wallpaper_auto weather recenter autostart`
+Commands: `show hide toggle quit start outfit mute pomodoro timer say do follow windows talk reminders ground wallpaper weather recenter autostart`
 
 ```
 {"cmd": "outfit",   "value": "Ferrari Jacket"}
@@ -63,20 +60,16 @@ Commands: `show hide toggle quit start outfit mute pomodoro timer say do follow 
 
 ## Optional extras
 
-"Ride the tram" and the "Ground: wallpaper strip" option work with the [live Alexandria wallpaper](wallpapers/README.md). Without it he simply finds no tram. "Change wallpaper by time of day" uses images in `Pictures\RetroWallpapers`, named `wp_01_*.png` to `wp_07_*.png`; the [still wallpaper generator](wallpapers/README.md#still-wallpapers-stills) makes a set.
+"Ride the tram" works with the [live Alexandria wallpaper](wallpapers/README.md). Without it he simply finds no tram.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `character.json` | **Your buddy**: name, look, outfits, city |
-| `phrases.py`, `nokat.py`, `app_react.py` | What he says: lines, jokes, app comments |
-| `app.py` | The buddy: movement, menu, behaviours, weather, control API |
-| `supervisor.py` | Keeps him running; start, stop, install, uninstall |
-| `sprite_art.py`, `anim_defs.py` | Draws the character and defines the animations |
-| `build_sprites.py`, `split_sheets.py` | Turn that drawing into the PNGs in `art/` |
-| `sprites.py` | Loads the PNGs |
-| `menu_ui.py`, `timer_ui.py`, `winutil.py`, `sounds.py`, `tram.py` | Menu, timer window, Windows helpers, sounds, tram feed |
+| `rust/src/phrases.json`, `rust/src/data.json` | What he says: lines, jokes, app comments |
+| `rust/src/` | The buddy: movement, menu, behaviours, weather, sounds, control API |
+| `art_tools/` | Draws the character, defines the animations and builds the PNGs |
 | `art/Small/` | The built art the app loads |
 
 Your settings and your own lines are kept in `%APPDATA%\OmarBuddy`. The name "OmarBuddy" is also used for that folder and the startup entries; it is internal and you can leave it.

@@ -63,28 +63,28 @@ Delete any outfit you do not want, but keep the two names above pointing at outf
 
 ## 3. Rebuild the art
 
-Stop the buddy first (`stop_buddy.bat`), then in the repo folder:
+Stop the buddy first (`rust\target\release\baheeg.exe --stop`), then in the repo folder:
 
 ```
-pip install -r requirements-build.txt
-python build_sprites.py
-python split_sheets.py
+pip install -r art_tools/requirements-build.txt
+python art_tools/build_sprites.py
+python art_tools/split_sheets.py
 ```
 
-Run both scripts, in that order. It takes a few minutes. Then start him with `run_buddy.bat`.
+Run both scripts, in that order. It takes a few minutes. Then start him again.
 
 If you build in a copy of the folder while he is running elsewhere, copy the new files from `art/Small` across in this order: all `*@*.png`, `thumbs.png`, `thumbs.json`, `umbrella.png`, and `meta.json` last. Then restart him.
 
 ## 4. Make him talk like you
 
-- `phrases.py`: every line, grouped by situation (`click`, `dance`, `rain_start` and so on). Edit them freely and keep the group names. `{name}` in a line becomes your buddy's name. Keep any `%d` or `%s` placeholders.
-- `nokat.py`: jokes, as (setup, punchline).
-- `app_react.py`: what he says about particular programs.
-- To add lines without editing code, use right-click, Settings, "Edit my phrases".
-- A few short messages (weather descriptions, some reminders and greetings) are written directly in `app.py`.
+- `rust/src/phrases.json`: every line, grouped by situation (`click`, `dance`, `rain_start` and so on). Edit them freely and keep the group names. `{name}` in a line becomes your buddy's name. Keep any `%d` or `%s` placeholders.
+- `rust/src/data.json`: jokes and what he says about particular programs.
+- After editing either, run `cargo build --release` again.
+- To add lines without building, put a `phrases.txt` in the repo folder, one `category: text` per line. A line without a category is said when he is idle.
+- A few short messages (weather descriptions, some reminders and greetings) are written directly in `rust/src/main.rs`.
 
 The built-in lines are in Franco-Arabic and mention Alexandria and the sea, so change those if you live elsewhere.
 
 ## 5. Going further
 
-For a new hairstyle, hat or shirt design, edit `sprite_art.py`: `draw_hair_front` and `draw_hair_back`, `draw_cap`, `draw_torso`. The umbrella colours are `UMB_RED` and `UMB_BLK`. New animations go in `anim_defs.py`. Rebuild afterwards.
+For a new hairstyle, hat or shirt design, edit `art_tools/sprite_art.py`: `draw_hair_front` and `draw_hair_back`, `draw_cap`, `draw_torso`. The umbrella colours are `UMB_RED` and `UMB_BLK`. New animations go in `art_tools/anim_defs.py`. Rebuild the art afterwards.

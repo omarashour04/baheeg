@@ -1,11 +1,11 @@
 # baheeg (Rust)
 
-The desktop buddy without Python: one small `.exe`, same sprite art, same control API (port 47832), same settings
-(`%APPDATA%\OmarBuddy\settings.json`).
+The desktop buddy: one small `.exe`. Control API on port 47832, settings in
+`%APPDATA%\OmarBuddy\settings.json`.
 
     cargo build --release          # -> target\release\baheeg.exe
 
-Needs the sprite sheets in `..\art\Small` (built by the Python tools `build_sprites.py` and `split_sheets.py`).
+Needs the sprite sheets in `..\art\Small` (built by the Python scripts in `..\art_tools`).
 
 Flags: `--ensure` (start only if not running and not quit), `--stop`, `--install-autostart`, `--uninstall-autostart`.
 Env (testing): `BAHEEG_TEST=1` runs with no visible window and no single-instance lock, `BAHEEG_PORT` moves the API port.

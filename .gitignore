@@ -22,9 +22,6 @@ art/Huge/
 # local leftovers
 sprites/
 redraw_wip/
-export_sprites.py
-build_exe.bat
-README.txt
 dist/
 build/
 *.spec

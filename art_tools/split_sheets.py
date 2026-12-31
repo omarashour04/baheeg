@@ -17,7 +17,7 @@ import sys
 
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the repo folder
 OUT = os.path.join(HERE, "art")
 CORE = ["idle", "walk", "fall", "land", "jump", "drag"]            # ~0.28 MP: all that is needed to show him
 SECOND = ["wave", "talk", "poof_in", "poof_out", "look", "sit", "surprised", "happy", "umb_idle", "umb_walk"]

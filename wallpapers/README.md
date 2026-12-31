@@ -38,4 +38,4 @@ pip install pillow
 python make_wallpapers.py out
 ```
 
-They are written to `out` in 1080p, 1440p and 4K. To have the buddy change them by time of day, copy the `wp_*.png` files from one size folder into `Pictures\RetroWallpapers` and turn on "Change by time of day" in his menu.
+They are written to `out` in 1080p, 1440p and 4K. To have the buddy change them by time of day, copy the `wp_*.png` files from one size folder into `Pictures\RetroWallpapers`.

@@ -1,6 +1,6 @@
 """build_sprites.py - renders every outfit / animation / size into PNG sheets in the 'art' folder.
 
-Needs Pillow once, to build:   pip install pillow     then     python build_sprites.py
+Needs Pillow once, to build:   pip install pillow     then     python art_tools/build_sprites.py
 (The app itself only reads the finished PNGs.)  Usage: python build_sprites.py [Size ...]
 """
 import json
@@ -9,7 +9,7 @@ import sys
 
 import sprite_art as art
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the repo folder
 CJ = os.path.join(HERE, "character.json")
 OUT = os.path.join(HERE, "art")
 
