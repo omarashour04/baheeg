@@ -6,6 +6,8 @@ Two sets, made to go with the [desktop buddy](../README.md) and usable without i
 
 ## Live wallpaper: Alexandria (`live/`)
 
+**Lighter native version:** [alexandria_live_wallpaper](../alexandria_live_wallpaper/README.md), written in Rust with no browser. What follows is the older Python version.
+
 Seven animated views: the Corniche harbour, Bibliotheca Alexandrina, the city from above, Qaitbay Citadel, Stanley Bridge, Montaza Palace and Raml Station. Weather, sunrise and sunset come from [Open-Meteo](https://open-meteo.com/) (no API key), with rain, storms, fog and night lights.
 
 **Needs:** Windows 10 or 11, Python 3 (with Tkinter for the tray menu; no packages to install), and Microsoft Edge or Chrome.

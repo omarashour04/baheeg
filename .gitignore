@@ -29,3 +29,4 @@ phrases.txt
 
 # Rust build output
 rust/target/
+alexandria_live_wallpaper/rust/target*/

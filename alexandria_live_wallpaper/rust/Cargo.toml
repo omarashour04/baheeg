@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["crates/scenes", "crates/app"]
+
+[profile.release]
+# Speed, not size, for everything. With lto the final link runs under this setting, so "s" here also slowed the
+# scene drawing (40 ms a frame instead of 10-16), even with opt-level = 3 on the scenes package.
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
